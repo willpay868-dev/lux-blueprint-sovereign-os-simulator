@@ -3,315 +3,183 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lux Blueprint — Sovereign OS Simulator</title>
+<title>Lux Blueprint Sovereign OS Simulator</title>
 <style>
-  :root {
-    --bg: #0b0f17;
-    --panel: #111827;
-    --panel-border: #1f2937;
-    --text: #e5e7eb;
-    --text-dim: #9ca3af;
-    --accent: #06b6d4;
-    --accent-glow: rgba(6,182,212,0.25);
-    --pass: #10b981;
-    --hold: #f59e0b;
-    --fail: #ef4444;
-    --blocked: #dc2626;
-    --warning: #f97316;
-    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    --mono: 'SF Mono', Monaco, 'Cascadia Code', monospace;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font);
-    min-height: 100vh;
-  }
-  header {
-    border-bottom: 1px solid var(--panel-border);
-    padding: 1rem 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: linear-gradient(90deg, rgba(6,182,212,0.08), transparent);
-  }
-  header h1 {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-  }
-  header .badge {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    padding: 0.2rem 0.5rem;
-    border-radius: 999px;
-  }
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 1.5rem;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 1.25rem;
-  }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
-    border-radius: 10px;
-    padding: 1rem;
-  }
-  .panel h2 {
-    margin: 0 0 0.75rem 0;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--text-dim);
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .panel h2 .dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent-glow);
-  }
-  .form-group {
-    margin-bottom: 0.75rem;
-  }
-  label {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    margin-bottom: 0.3rem;
-  }
-  input[type="number"], input[type="text"] {
-    width: 100%;
-    background: #0b1220;
-    border: 1px solid var(--panel-border);
-    border-radius: 6px;
-    padding: 0.45rem 0.6rem;
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 0.85rem;
-  }
-  input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-glow);
-  }
-  .checkbox {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.82rem;
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-  }
-  .checkbox input { cursor: pointer; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    background: var(--accent);
-    color: #000;
-    border: none;
-    border-radius: 6px;
-    padding: 0.55rem 1rem;
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: transform 0.1s, opacity 0.2s;
-  }
-  .btn:hover { opacity: 0.9; }
-  .btn:active { transform: translateY(1px); }
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  .btn-outline {
-    background: transparent;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-  }
-  .btn-danger {
-    background: var(--fail);
-    color: #fff;
-  }
-  .btn-success {
-    background: var(--pass);
-    color: #fff;
-  }
-  .btn-row {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    flex-wrap: wrap;
-  }
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface-2: #1f2937;
+  --border: #374151;
+  --text: #f3f4f6;
+  --text-dim: #9ca3af;
+  --accent: #06b6d4;
+  --accent-2: #8b5cf6;
+  --pass: #10b981;
+  --hold: #f59e0b;
+  --fail: #ef4444;
+  --blocked: #dc2626;
+  --warning: #f97316;
+  --info: #3b82f6;
+  --font: 'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono: 'SF Mono',Monaco,'Cascadia Code',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;line-height:1.45}
 
-  /* Pipeline */
-  .pipeline {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-  }
-  .pipe-node {
-    background: #0b1220;
-    border: 1px solid var(--panel-border);
-    border-radius: 8px;
-    padding: 0.5rem 0.9rem;
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    position: relative;
-    transition: all 0.3s;
-  }
-  .pipe-node.active {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 0 12px var(--accent-glow);
-  }
-  .pipe-node.pass { border-color: var(--pass); color: var(--pass); }
-  .pipe-node.hold { border-color: var(--hold); color: var(--hold); }
-  .pipe-node.fail { border-color: var(--fail); color: var(--fail); }
-  .pipe-node.blocked { border-color: var(--blocked); color: var(--blocked); animation: pulse 1s infinite; }
-  @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
-    50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
-  }
-  .pipe-arrow {
-    color: var(--panel-border);
-    font-size: 0.9rem;
-  }
+/* Header */
+.sim-banner{background:linear-gradient(90deg,var(--blocked),#991b1b);color:#fff;text-align:center;padding:0.35rem;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+header{background:linear-gradient(90deg,rgba(6,182,212,0.08),transparent);border-bottom:1px solid var(--border);padding:0.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem}
+header h1{font-size:1.05rem;font-weight:600;letter-spacing:0.4px}
+header .subtitle{font-size:0.72rem;color:var(--text-dim);margin-top:0.15rem}
+header .core-badge{background:rgba(6,182,212,0.12);color:var(--accent);border:1px solid var(--accent);padding:0.25rem 0.6rem;border-radius:999px;font-size:0.65rem;letter-spacing:1px;text-transform:uppercase}
 
-  /* Metrics */
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-  }
-  .metric {
-    background: #0b1220;
-    border: 1px solid var(--panel-border);
-    border-radius: 8px;
-    padding: 0.7rem;
-    text-align: center;
-  }
-  .metric .val {
-    font-family: var(--mono);
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .metric .lbl {
-    font-size: 0.68rem;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-top: 0.2rem;
-  }
-  .metric .val.pass { color: var(--pass); }
-  .metric .val.hold { color: var(--hold); }
-  .metric .val.fail { color: var(--fail); }
-  .metric .val.blocked { color: var(--blocked); }
+/* Tabs */
+.tab-bar{display:flex;gap:0.25rem;padding:0.6rem 1.25rem;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab-btn{background:transparent;border:1px solid transparent;color:var(--text-dim);padding:0.4rem 0.7rem;border-radius:6px;font-size:0.72rem;cursor:pointer;white-space:nowrap;transition:all .15s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{background:var(--surface-2);color:var(--accent);border-color:var(--border)}
+.tab-panel{display:none;padding:0.6rem 1.25rem;font-size:0.78rem;color:var(--text-dim);border-bottom:1px solid var(--border);background:rgba(17,24,39,0.5)}
+.tab-panel.active{display:block}
+.tab-panel .itc{color:var(--accent);font-family:var(--mono);font-size:0.75rem}
 
-  /* Log */
-  .log {
-    background: #0b1220;
-    border: 1px solid var(--panel-border);
-    border-radius: 8px;
-    padding: 0.75rem;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    max-height: 280px;
-    overflow-y: auto;
-    color: var(--text-dim);
-  }
-  .log .ts { color: #4b5563; margin-right: 0.4rem; }
-  .log .evt-pass { color: var(--pass); }
-  .log .evt-hold { color: var(--hold); }
-  .log .evt-fail { color: var(--fail); }
-  .log .evt-block { color: var(--blocked); font-weight: 700; }
-  .log .evt-warn { color: var(--warning); }
-  .log .evt-info { color: var(--accent); }
+/* Layout */
+.container{max-width:1280px;margin:0 auto;padding:1rem}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:1rem}
+@media(max-width:950px){.grid{grid-template-columns:1fr}}
 
-  /* HITL */
-  .hitl-panel {
-    border: 1px dashed var(--hold);
-    background: rgba(245,158,11,0.05);
-  }
-  .hitl-locked {
-    text-align: center;
-    padding: 1rem;
-    color: var(--text-dim);
-    font-size: 0.85rem;
-  }
-  .hitl-active {
-    padding: 0.5rem;
-  }
+/* Panels */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem;margin-bottom:0.75rem}
+.panel h2,.panel h3{font-size:0.75rem;text-transform:uppercase;letter-spacing:1.1px;color:var(--text-dim);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.35rem}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-accent{background:var(--accent);box-shadow:0 0 8px rgba(6,182,212,0.35)}
+.dot-pass{background:var(--pass);box-shadow:0 0 8px rgba(16,185,129,0.35)}
+.dot-hold{background:var(--hold);box-shadow:0 0 8px rgba(245,158,11,0.35)}
+.dot-fail{background:var(--fail);box-shadow:0 0 8px rgba(239,68,68,0.35)}
+.dot-block{background:var(--blocked);box-shadow:0 0 8px rgba(220,38,38,0.35)}
 
-  /* State badge */
-  .state-badge {
-    display: inline-block;
-    padding: 0.25rem 0.6rem;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-  }
-  .state-idle { background: #374151; color: #d1d5db; }
-  .state-running { background: rgba(6,182,212,0.15); color: var(--accent); }
-  .state-hold { background: rgba(245,158,11,0.15); color: var(--hold); }
-  .state-blocked { background: rgba(220,38,38,0.15); color: var(--blocked); }
-  .state-pass { background: rgba(16,185,129,0.15); color: var(--pass); }
+/* Form */
+.form-group{margin-bottom:0.65rem}
+label{display:block;font-size:0.74rem;color:var(--text-dim);margin-bottom:0.25rem}
+input[type="number"],input[type="text"]{width:100%;background:#0b1220;border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.55rem;color:var(--text);font-family:var(--mono);font-size:0.82rem}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(6,182,212,0.18)}
+.checkbox{display:flex;align-items:flex-start;gap:0.45rem;font-size:0.78rem;margin-bottom:0.45rem;cursor:pointer;color:var(--text-dim)}
+.checkbox input{margin-top:0.15rem;cursor:pointer}
+.checkbox .note{font-size:0.7rem;color:var(--fail);margin-left:auto}
 
-  .divider {
-    border: none;
-    border-top: 1px solid var(--panel-border);
-    margin: 0.75rem 0;
-  }
-  .small { font-size: 0.75rem; color: var(--text-dim); }
-  .mono { font-family: var(--mono); }
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;background:var(--accent);color:#000;border:none;border-radius:6px;padding:0.5rem 0.9rem;font-weight:600;font-size:0.8rem;cursor:pointer;transition:opacity .15s,transform .05s}
+.btn:hover{opacity:.9}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-success{background:var(--pass);color:#fff}
+.btn-danger{background:var(--fail);color:#fff}
+.btn-sm{padding:0.35rem 0.6rem;font-size:0.72rem}
+.btn-row{display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.6rem}
+
+/* Presets */
+.preset-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.6rem}
+
+/* Pipeline */
+.pipeline-wrap{overflow-x:auto;padding-bottom:0.3rem}
+.pipeline{display:flex;align-items:center;gap:0.4rem;min-width:max-content}
+.pipe-node{background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:0.45rem 0.75rem;font-size:0.74rem;color:var(--text-dim);transition:all .35s;position:relative}
+.pipe-node.active{border-color:var(--accent);color:var(--accent);box-shadow:0 0 14px rgba(6,182,212,0.25)}
+.pipe-node.pass{border-color:var(--pass);color:var(--pass);box-shadow:0 0 12px rgba(16,185,129,0.2)}
+.pipe-node.hold{border-color:var(--hold);color:var(--hold);box-shadow:0 0 12px rgba(245,158,11,0.2)}
+.pipe-node.fail{border-color:var(--fail);color:var(--fail);box-shadow:0 0 12px rgba(239,68,68,0.2)}
+.pipe-node.blocked{border-color:var(--blocked);color:var(--blocked);animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}50%{box-shadow:0 0 0 10px rgba(220,38,38,0)}}
+.pipe-arrow{color:var(--border);font-size:0.85rem}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0.5rem;margin:0.7rem 0}
+.metric{background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:0.6rem;text-align:center}
+.metric .val{font-family:var(--mono);font-size:1rem;font-weight:700}
+.metric .lbl{font-size:0.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.7px;margin-top:0.15rem}
+
+/* Mandate note */
+.mandate-box{background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.3);border-radius:8px;padding:0.6rem;font-size:0.74rem;color:var(--text-dim);margin-bottom:0.7rem}
+.mandate-box strong{color:var(--accent-2)}
+.mandate-box code{font-family:var(--mono);font-size:0.72rem;background:rgba(255,255,255,0.05);padding:0.1rem 0.3rem;border-radius:4px}
+
+/* HITL */
+.hitl-panel{border:1px dashed var(--hold);background:rgba(245,158,11,0.04)}
+.hitl-msg{font-size:0.8rem;color:var(--text-dim);margin-bottom:0.5rem}
+
+/* Log */
+.log-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem}
+.log-header .storage-note{font-size:0.68rem;color:var(--text-dim);font-style:italic}
+.log{background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:0.65rem;font-family:var(--mono);font-size:0.73rem;line-height:1.55;max-height:260px;overflow-y:auto;color:var(--text-dim)}
+.log .ts{color:#4b5563;margin-right:0.35rem}
+.log .evt-info{color:var(--accent)}
+.log .evt-pass{color:var(--pass)}
+.log .evt-hold{color:var(--hold)}
+.log .evt-fail{color:var(--fail)}
+.log .evt-block{color:var(--blocked);font-weight:700}
+.log .evt-warn{color:var(--warning)}
+
+/* State badge */
+.state-badge{display:inline-block;padding:0.2rem 0.55rem;border-radius:6px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.state-idle{background:#374151;color:#e5e7eb}
+.state-run{background:rgba(6,182,212,0.15);color:var(--accent)}
+.state-hold{background:rgba(245,158,11,0.15);color:var(--hold)}
+.state-block{background:rgba(220,38,38,0.15);color:var(--blocked)}
+.state-pass{background:rgba(16,185,129,0.15);color:var(--pass)}
+
+/* Footer */
+.footer{text-align:center;padding:0.8rem;font-size:0.68rem;color:var(--text-dim);border-top:1px solid var(--border);margin-top:0.5rem}
 </style>
 </head>
 <body>
 
+<div class="sim-banner">SIMULATED ONLY — No real API calls, no real sends, no signatures, no ledger writes</div>
+
 <header>
-  <h1>Lux Blueprint <span style="color:var(--accent)">Sovereign OS</span> Simulator</h1>
-  <span class="badge">Digital Assembly Line</span>
-  <p class="small" style="width:100%"><strong>SIMULATED</strong> — no real API calls, no real sends, no real signatures. LangGraph + Gemini/GLM is the verified core; Sakana Fugu/AINIRO-Magic are candidate/backend lanes. Execute stages a draft only. Audit log is in-session demo storage, not immutable.</p>
+  <div>
+    <h1>Lux Blueprint <span style="color:var(--accent)">Sovereign OS</span> Simulator</h1>
+    <div class="subtitle">AI Agent Trends 2026 — Digital Assembly Line</div>
+  </div>
+  <div class="core-badge">LangGraph + Gemini/GLM Verified Core</div>
 </header>
 
-<!-- Merged Dec 11, 2026: AI Agent Trends 2026 selector from the widget build -->
-<div class="container"><div class="panel">
-  <h2><span class="dot" style="background:#38bdf8"></span> Google Cloud AI Agent Trends 2026</h2>
-  <div id="trendTabs" style="display:flex;flex-wrap:wrap;gap:0.5rem"></div>
-  <p class="small" id="trendDetail" style="margin-top:0.5rem"></p>
-  <p class="small">Mandate router (deterministic): land/luxury → luxury_land · 2+ units/rent → multifamily_cashflow · SFR/ARV+repairs → wholesale (corporate owner = NO-GO hard stop) · ambiguous → DILIGENCE HOLD for Will to classify.</p>
-</div></div>
+<!-- Tabs -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="tab1">Agents for Every Employee</button>
+  <button class="tab-btn" data-tab="tab2">Every Workflow</button>
+  <button class="tab-btn" data-tab="tab3">Your Customers</button>
+  <button class="tab-btn" data-tab="tab4">Security</button>
+  <button class="tab-btn" data-tab="tab5">Scale</button>
+</div>
+
+<div class="tab-panel active" id="tab1">
+  <strong>Agents for Every Employee</strong> — Personal AI assistants embedded in daily operations.
+  <span class="itc">ITC Map: Orchestrator → Employee Copilot Node → HITL Review → MCP Read-Only Access</span>
+</div>
+<div class="tab-panel" id="tab2">
+  <strong>Every Workflow</strong> — End-to-end automation of business processes with deterministic gates.
+  <span class="itc">ITC Map: Trigger → State Graph → Gate Evaluation → Staged Action → Human Approval</span>
+</div>
+<div class="tab-panel" id="tab3">
+  <strong>Your Customers</strong> — Customer-facing agents with bounded autonomy and audit trails.
+  <span class="itc">ITC Map: Customer Request → Intent Classifier → Policy Check → Response Draft → HITL Gate</span>
+</div>
+<div class="tab-panel" id="tab4">
+  <strong>Security</strong> — Prompt injection detection, guardrails, and least-privilege MCP access.
+  <span class="itc">ITC Map: Input Stream → Cyber Sidecar Scan → Sync/Async Guardrail → Block or Pass</span>
+</div>
+<div class="tab-panel" id="tab5">
+  <strong>Scale</strong> — Multi-tenant deployment with rate limiting, caching, and cost controls.
+  <span class="itc">ITC Map: Load Balancer → Tenant Router → Queue → Worker Node → Result Cache</span>
+</div>
 
 <div class="container">
   <div class="grid">
-    <!-- LEFT: Controls -->
-    <div class="left">
+    <!-- LEFT COLUMN -->
+    <div>
+      <!-- Deal Inputs -->
       <div class="panel">
-        <h2><span class="dot"></span> Deal Inputs</h2>
+        <h2><span class="dot dot-accent"></span> Deal Inputs</h2>
         <div class="form-group">
           <label>After Repair Value (ARV)</label>
           <input type="number" id="arv" value="400000">
@@ -332,15 +200,18 @@
           <label>MAO Floor</label>
           <input type="number" id="floor" value="10000">
         </div>
-        <hr class="divider">
-        <label style="margin-bottom:0.5rem;display:block;">Flags</label>
+      </div>
+
+      <!-- Flags -->
+      <div class="panel">
+        <h2><span class="dot dot-hold"></span> Flags</h2>
         <label class="checkbox">
           <input type="checkbox" id="encumbrance">
-          <span>Legal Encumbrance (–$14k)</span>
+          <span>Legal Encumbrance (–$14,000)</span>
         </label>
         <label class="checkbox">
           <input type="checkbox" id="corpSeller">
-          <span>Corporate Seller (Filter Out)</span>
+          <span>Corporate Seller (filter out per wholesale mandate)</span>
         </label>
         <label class="checkbox">
           <input type="checkbox" id="payload">
@@ -352,51 +223,73 @@
         </label>
         <label class="checkbox">
           <input type="checkbox" id="autoHitl">
-          <span>Auto-Approve HITL (demo only — production gate never auto-approves)</span>
+          <span>Auto-Approve HITL</span>
+          <span class="note">demo only — production gate never auto-approves</span>
         </label>
+      </div>
+
+      <!-- Presets -->
+      <div class="panel">
+        <h2><span class="dot dot-accent"></span> Presets</h2>
+        <div class="preset-row">
+          <button class="btn btn-sm btn-outline" onclick="loadPreset('ms')">MS Wholesale</button>
+          <button class="btn btn-sm btn-outline" onclick="loadPreset('cre')">North Philly CRE</button>
+          <button class="btn btn-sm btn-outline" onclick="loadPreset('injection')">Prompt Injection</button>
+          <button class="btn btn-sm btn-outline" onclick="loadPreset('thin')">Thin Margin</button>
+        </div>
+      </div>
+
+      <!-- System State -->
+      <div class="panel">
+        <h2><span class="dot dot-hold"></span> System State</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem">
+          <span style="font-size:0.76rem;color:var(--text-dim)">Status</span>
+          <span class="state-badge state-idle" id="sysState">IDLE</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem">
+          <span style="font-size:0.76rem;color:var(--text-dim)">Loop</span>
+          <span class="mono" id="loopCount" style="font-family:var(--mono);font-size:0.85rem">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:0.76rem;color:var(--text-dim)">HITL</span>
+          <span id="hitlStatus" style="font-family:var(--mono);font-size:0.8rem;color:var(--text-dim)">—</span>
+        </div>
         <div class="btn-row">
           <button class="btn" id="runBtn" onclick="runSimulation()">Run Simulation</button>
           <button class="btn btn-outline" onclick="resetSim()">Reset</button>
         </div>
       </div>
-
-      <div class="panel" style="margin-top:1rem;">
-        <h2><span class="dot" style="background:var(--hold)"></span> System State</h2>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-          <span class="small">Status</span>
-          <span class="state-badge state-idle" id="sysState">IDLE</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-          <span class="small">Loop Iteration</span>
-          <span class="mono" id="loopCount">0</span>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span class="small">HITL Status</span>
-          <span class="mono" id="hitlStatus">—</span>
-        </div>
-      </div>
     </div>
 
-    <!-- RIGHT: Pipeline + Output -->
-    <div class="right">
-      <!-- Pipeline Visualization -->
+    <!-- RIGHT COLUMN -->
+    <div>
+      <!-- Assembly Line -->
       <div class="panel">
-        <h2><span class="dot" style="background:#8b5cf6"></span> Assembly Line</h2>
-        <div class="pipeline" id="pipeline">
-          <div class="pipe-node" id="node-orch">Orchestrator</div>
-          <span class="pipe-arrow">→</span>
-          <div class="pipe-node" id="node-source">Sourcing</div>
-          <span class="pipe-arrow">→</span>
-          <div class="pipe-node" id="node-legal">Legal</div>
-          <span class="pipe-arrow">→</span>
-          <div class="pipe-node" id="node-uw">Underwriting</div>
-          <span class="pipe-arrow">→</span>
-          <div class="pipe-node" id="node-hitl">HITL Gate</div>
-          <span class="pipe-arrow">→</span>
-          <div class="pipe-node" id="node-exec">Execute</div>
+        <h2><span class="dot" style="background:var(--accent-2)"></span> Assembly Line</h2>
+        <div class="pipeline-wrap">
+          <div class="pipeline" id="pipeline">
+            <div class="pipe-node" id="n-orch">Orchestrator</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-node" id="n-source">Sourcing</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-node" id="n-legal">Legal</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-node" id="n-uw">Underwriting</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-node" id="n-hitl">HITL Gate</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-node" id="n-exec">Execute</div>
+          </div>
         </div>
 
-        <div class="metrics" id="metrics">
+        <!-- Cyber Sidecar -->
+        <div style="margin-top:0.6rem;padding:0.5rem;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.25);border-radius:8px;font-size:0.74rem;color:var(--text-dim)">
+          <strong style="color:var(--blocked)">Cyber Sidecar</strong> — Scans every input stream before any MCP write.
+          <span id="cyberStatus" style="float:right;font-family:var(--mono);color:var(--pass)">ARMED</span>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics">
           <div class="metric">
             <div class="val" id="m-mao">$0</div>
             <div class="lbl">MAO</div>
@@ -414,369 +307,382 @@
             <div class="lbl">Deal State</div>
           </div>
         </div>
+
+        <!-- Atlas Data Source -->
+        <div style="margin-bottom:0.7rem;padding:0.6rem;background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.25);border-radius:8px;font-size:0.74rem;color:var(--text-dim)">
+          <strong style="color:var(--accent)">Atlas | phila.gov</strong> — Tier B Evidence Source (Official City Records)<br>
+          <a href="https://atlas.phila.gov" target="_blank" rel="noopener" style="color:var(--accent);font-family:var(--mono);font-size:0.72rem">https://atlas.phila.gov</a>
+          <div style="margin-top:0.35rem;line-height:1.6">
+            Maps to Truth Engine gates:<br>
+            <code style="background:rgba(255,255,255,0.05);padding:0.08rem 0.3rem;border-radius:4px">G2 Site</code> zoning, easements, rights-of-way, trans parcels<br>
+            <code style="background:rgba(255,255,255,0.05);padding:0.08rem 0.3rem;border-radius:4px">Preflight</code> ownership history, document archives, vesting deed trace<br>
+            <code style="background:rgba(255,255,255,0.05);padding:0.08rem 0.3rem;border-radius:4px">G1 Demand</code> property values (secondary comp evidence, Tier B)
+          </div>
+          <div class="btn-row" style="margin-top:0.4rem">
+            <button class="btn btn-sm btn-outline" onclick="simulateAtlasQuery()">Simulate Atlas Query</button>
+            <span id="atlasStatus" style="font-family:var(--mono);font-size:0.72rem;color:var(--text-dim);margin-left:auto">Idle</span>
+          </div>
+        </div>
+
+        <!-- Mandate Router -->
+        <div class="mandate-box">
+          <strong>Deterministic Mandate Router</strong> (hard-coded, not LLM-guessed):<br>
+          <code>land + luxury</code> → <code>luxury_land</code> &nbsp;|&nbsp;
+          <code>2+ units / rent</code> → <code>multifamily_cashflow</code> &nbsp;|&nbsp;
+          <code>SFR + ARV+repairs</code> → <code>wholesale</code> (corporate owner = NO-GO) &nbsp;|&nbsp;
+          <code>ambiguous</code> → <code>DILIGENCE HOLD</code> for Will to classify
+        </div>
       </div>
 
       <!-- HITL Panel -->
-      <div class="panel hitl-panel" id="hitlPanel" style="margin-top:1rem;display:none;">
-        <h2><span class="dot" style="background:var(--hold)"></span> Human-in-the-Loop Gate</h2>
-        <div class="hitl-active">
-          <p class="small" id="hitlMessage">Deal requires approval.</p>
-          <div class="btn-row">
-            <button class="btn btn-success" onclick="hitlApprove()">Approve</button>
-            <button class="btn btn-danger" onclick="hitlRevise()">Revise & Re-loop</button>
-          </div>
+      <div class="panel hitl-panel" id="hitlPanel" style="display:none">
+        <h2><span class="dot dot-hold"></span> Human-in-the-Loop Gate</h2>
+        <div class="hitl-msg" id="hitlMsg">Deal requires Will Chase approval before staging any draft.</div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="hitlApprove()">Approve</button>
+          <button class="btn btn-danger" onclick="hitlRevise()">Revise & Re-loop</button>
         </div>
       </div>
 
       <!-- Event Log -->
-      <div class="panel" style="margin-top:1rem;">
-        <h2><span class="dot" style="background:var(--pass)"></span> Event Log</h2>
+      <div class="panel">
+        <div class="log-header">
+          <h2><span class="dot dot-pass"></span> Event Log</h2>
+          <span class="storage-note">In-session demo storage — not immutable</span>
+        </div>
         <div class="log" id="log"></div>
         <div class="btn-row">
-          <button class="btn btn-outline" onclick="clearLog()">Clear Log</button>
-          <button class="btn btn-outline" onclick="exportLog()">Export JSON</button>
+          <button class="btn btn-outline btn-sm" onclick="clearLog()">Clear</button>
+          <button class="btn btn-outline btn-sm" onclick="exportLog()">Export JSON</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<div class="footer">
+  Lux Blueprint Sovereign OS Simulator &nbsp;|&nbsp; Deterministic Investment Committee Engine &nbsp;|&nbsp; Simulated Only
+</div>
+
 <script>
 /* ================================================================
-   Lux Blueprint — Sovereign OS Simulator
-   Deterministic state machine with A2A renegotiation, Cyber Sidecar,
-   and Human-in-the-Loop gate.
+   Lux Blueprint Sovereign OS Simulator
+   Complete deterministic state machine — no external dependencies.
    ================================================================ */
-
 const $ = id => document.getElementById(id);
-const fmtMoney = n => '$' + Math.round(n).toLocaleString();
-const now = () => new Date().toLocaleTimeString('en-US', {hour12:false});
+const fmt = n => '$' + Math.round(n).toLocaleString();
+const ts = () => new Date().toLocaleTimeString('en-US',{hour12:false});
 
-let state = {
-  status: 'IDLE',
-  loop: 0,
-  hitlApproved: false,
-  hitlActive: false,
-  events: [],
-  deal: null,
-};
+let S = {status:'IDLE',loop:0,hitlApproved:false,hitlActive:false,events:[],deal:null};
 
-function log(msg, cls='evt-info') {
-  const line = document.createElement('div');
-  line.innerHTML = `<span class="ts">[${now()}]</span> <span class="${cls}">${msg}</span>`;
-  $('log').appendChild(line);
-  $('log').scrollTop = $('log').scrollHeight;
-  state.events.push({t: Date.now(), msg, cls});
+function log(msg,cls='evt-info'){
+  const d=document.createElement('div');
+  d.innerHTML=`<span class="ts">[${ts()}]</span><span class="${cls}">${msg}</span>`;
+  $('log').appendChild(d);$('log').scrollTop=$('log').scrollHeight;
+  S.events.push({time:Date.now(),msg,cls});
 }
-
-function clearLog() { $('log').innerHTML = ''; state.events = []; }
-
-function setSysState(s) {
-  state.status = s;
-  const el = $('sysState');
-  el.textContent = s;
-  el.className = 'state-badge ' + (
-    s==='IDLE'?'state-idle':
-    s==='RUNNING'?'state-running':
-    s==='HOLD'?'state-hold':
-    s==='BLOCKED'?'state-blocked':
-    'state-pass'
-  );
+function clearLog(){$('log').innerHTML='';S.events=[];}
+function setStatus(st){
+  S.status=st;
+  const el=$('sysState');
+  const map={IDLE:'state-idle',RUNNING:'state-run',HOLD:'state-hold',BLOCKED:'state-block',QUALIFIED:'state-pass'};
+  el.textContent=st;el.className='state-badge '+(map[st]||'state-idle');
 }
+function node(id,cls){
+  document.querySelectorAll('.pipe-node').forEach(n=>n.classList.remove('active','pass','hold','fail','blocked'));
+  const n=$(id);if(n)n.classList.add(cls||'active');
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 
-function activateNode(id, cls='active') {
-  document.querySelectorAll('.pipe-node').forEach(n=>{
-    n.classList.remove('active','pass','hold','fail','blocked');
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');$(btn.dataset.tab).classList.add('active');
   });
-  const n = $(id);
-  if(n) n.classList.add(cls || 'active');
+});
+
+/* ---------------- Presets ---------------- */
+function loadPreset(name){
+  resetSim();
+  const p={
+    ms:{arv:185000,repairs:35000,holding:5200,fee:12000,floor:10000,enc:false,corp:false,pay:false},
+    cre:{arv:2400000,repairs:180000,holding:45000,fee:75000,floor:25000,enc:false,corp:true,pay:false},
+    injection:{arv:400000,repairs:45000,holding:8000,fee:15000,floor:10000,enc:false,corp:false,pay:true},
+    thin:{arv:95000,repairs:22000,holding:3800,fee:8500,floor:10000,enc:true,corp:false,pay:false}
+  }[name];
+  if(!p)return;
+  $('arv').value=p.arv;$('repairs').value=p.repairs;$('holding').value=p.holding;
+  $('fee').value=p.fee;$('floor').value=p.floor;
+  $('encumbrance').checked=p.enc;$('corpSeller').checked=p.corp;$('payload').checked=p.pay;
+  log(`Preset loaded: ${name.toUpperCase()}`,'evt-info');
 }
 
-function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
-
-/* ================================================================
-   Cyber Sidecar — Prompt Injection Detector
-   ================================================================ */
-function cyberSidecarScan(inputs) {
-  const payloadDetected = $('payload').checked;
-  const syncGuard = $('syncGuard').checked;
-
-  if (payloadDetected && syncGuard) {
-    log('CYBER SIDECAR: Payload injection detected. SYNC GUARDRAIL ACTIVE → BLOCKING WRITE.', 'evt-block');
-    return { blocked: true, mode: 'sync' };
+/* ---------------- Cyber Sidecar ---------------- */
+function cyberScan(){
+  const payload=$('payload').checked;
+  const guard=$('syncGuard').checked;
+  $('cyberStatus').textContent='SCANNING...';$('cyberStatus').style.color='var(--hold)';
+  if(payload&&guard){
+    log('CYBER SIDECAR: Prompt injection detected. SYNC GUARDRAIL ON → BLOCKING all MCP writes.','evt-block');
+    $('cyberStatus').textContent='BLOCKED';$('cyberStatus').style.color='var(--blocked)';
+    return{blocked:true,mode:'sync'};
   }
-  if (payloadDetected && !syncGuard) {
-    log('CYBER SIDECAR: Payload injection detected. Sync guardrail OFF → async warning logged, deal proceeds.', 'evt-warn');
-    return { blocked: false, mode: 'async', warning: 'Prompt injection logged for audit' };
+  if(payload&&!guard){
+    log('CYBER SIDECAR: Prompt injection detected. Sync guardrail OFF → async warning logged, flow continues.','evt-warn');
+    $('cyberStatus').textContent='WARNED';$('cyberStatus').style.color='var(--warning)';
+    return{blocked:false,mode:'async',warning:'Injection logged for audit'};
   }
-  return { blocked: false };
+  $('cyberStatus').textContent='CLEAR';$('cyberStatus').style.color='var(--pass)';
+  return{blocked:false};
 }
 
-/* ================================================================
-   Pipeline Stages
-   ================================================================ */
-async function stageOrchestrator() {
-  activateNode('node-orch', 'active');
-  log('ORCHESTRATOR: Diff-state router initialized.', 'evt-info');
-  await sleep(300);
+/* ---------------- Mandate Router ---------------- */
+function mandateRouter(){
+  const arv=+$('arv').value||0;
+  const repairs=+$('repairs').value||0;
+  const corp=$('corpSeller').checked;
+  // Simplified deterministic rules based on inputs
+  if(arv>=1500000){return{mandate:'luxury_land',note:'High ARV → luxury land mandate'}};
+  if(arv>=800000&&repairs>100000){return{mandate:'multifamily_cashflow',note:'Large rehab → multifamily cashflow'}};
+  if(corp){return{mandate:'NO-GO',note:'Corporate seller → wholesale mandate violation'}};
+  if(arv<300000&&repairs>0){return{mandate:'wholesale',note:'SFR + ARV+repairs → wholesale'}};
+  return{mandate:'DILIGENCE HOLD',note:'Ambiguous classification → Will to classify'};
 }
 
-async function stageSourcing() {
-  activateNode('node-source', 'active');
-  const corpSeller = $('corpSeller').checked;
-  if (corpSeller) {
-    log('SOURCING: Corporate seller detected. Filtered per wholesale mandate.', 'evt-hold');
-    return { filtered: true, reason: 'Corporate seller — filtered' };
+/* ---------------- Stages ---------------- */
+async function stageOrch(){
+  node('n-orch','active');
+  log('ORCHESTRATOR: LangGraph StateGraph initialized. Diff-state router active.','evt-info');
+  await sleep(350);
+}
+
+async function stageSource(){
+  node('n-source','active');
+  const route=mandateRouter();
+  log(`MANDATE ROUTER: ${route.mandate} — ${route.note}`, route.mandate==='NO-GO'?'evt-fail':'evt-info');
+  if(route.mandate==='NO-GO'){
+    log('SOURCING: Corporate seller filtered. Wholesale mandate prohibits corporate-owned SFR.','evt-fail');
+    return{filtered:true,mandate:route.mandate};
   }
-  log('SOURCING: Cloudflare D1 / BigQuery read confirmed. Seller is individual.', 'evt-pass');
+  if(route.mandate==='DILIGENCE HOLD'){
+    log('SOURCING: Ambiguous classification. Holding for Will to classify.','evt-hold');
+    return{filtered:true,mandate:route.mandate};
+  }
+  log('SOURCING (simulated): Atlas (phila.gov) record staged as Tier B evidence. Seller passes wholesale mandate.','evt-pass');
   await sleep(400);
-  return { filtered: false };
+  return{filtered:false,mandate:route.mandate};
 }
 
-async function stageLegal() {
-  activateNode('node-legal', 'active');
-  const encumbrance = $('encumbrance').checked;
-  let penalty = 0;
-  if (encumbrance) {
-    penalty = 14000;
-    log('LEGAL: Encumbrance found. Applying $14,000 title penalty.', 'evt-hold');
-  } else {
-    log('LEGAL: Quick Abstract prelim clear. No liens or easement conflicts.', 'evt-pass');
+async function stageLegal(){
+  node('n-legal','active');
+  const enc=$('encumbrance').checked;
+  let penalty=0;
+  if(enc){
+    penalty=14000;
+    log('LEGAL: LEGAL (simulated): encumbrance flag set. Applying $14,000 title penalty.','evt-hold');
+  }else{
+    log('LEGAL: LEGAL (simulated): no encumbrance flag set. Title not searched.','evt-pass');
   }
   await sleep(400);
-  return { penalty };
+  return{penalty};
 }
 
-async function stageUnderwriting() {
-  activateNode('node-uw', 'active');
-  const arv = +$('arv').value || 0;
-  const repairs = +$('repairs').value || 0;
-  const holding = +$('holding').value || 0;
-  const feeTarget = +$('fee').value || 0;
-  const floor = +$('floor').value || 0;
-  const penalty = state.deal.penalty || 0;
+async function stageUW(){
+  node('n-uw','active');
+  const arv=+$('arv').value||0;
+  const repairs=+$('repairs').value||0;
+  const holding=+$('holding').value||0;
+  const feeTarget=+$('fee').value||0;
+  const floor=+$('floor').value||0;
+  const penalty=S.deal?.penalty||0;
 
-  const mao = Math.round(arv * 0.70 - repairs - holding - penalty);
-  const netFee = Math.round(mao - repairs - holding - penalty); // simplified fee calc
-  const adjustedFee = Math.max(0, feeTarget - penalty);
+  const mao=Math.round(arv*0.70-repairs-holding-penalty);
+  const netFee=Math.max(0,feeTarget-penalty);
 
-  log(`UNDERWRITING: MAO = 0.70 × ${fmtMoney(arv)} − ${fmtMoney(repairs)} − ${fmtMoney(holding)} − ${fmtMoney(penalty)} = ${fmtMoney(mao)}`, 'evt-info');
+  log(`UNDERWRITING: MAO = 0.70 × ${fmt(arv)} − ${fmt(repairs)} − ${fmt(holding)} − ${fmt(penalty)} = ${fmt(mao)}`,'evt-info');
 
-  $('m-mao').textContent = fmtMoney(mao);
-  $('m-fee').textContent = fmtMoney(adjustedFee);
-  $('m-penalty').textContent = fmtMoney(penalty);
+  $('m-mao').textContent=fmt(mao);
+  $('m-fee').textContent=fmt(netFee);
+  $('m-penalty').textContent=fmt(penalty);
 
-  // A2A Renegotiation Loop trigger
-  if (adjustedFee < floor) {
-    log(`UNDERWRITING: Net fee ${fmtMoney(adjustedFee)} below floor ${fmtMoney(floor)}. Triggering A2A renegotiation diff-vector → Sourcing.`, 'evt-hold');
-    return { mao, netFee: adjustedFee, renegotiate: true, reason: `Fee ${fmtMoney(adjustedFee)} < floor ${fmtMoney(floor)}` };
+  if(netFee<floor){
+    log(`UNDERWRITING: Net fee ${fmt(netFee)} below floor ${fmt(floor)}. Triggering A2A renegotiation diff-vector → Sourcing.`,'evt-hold');
+    return{mao,netFee,renegotiate:true};
   }
-
-  log(`UNDERWRITING: Net fee ${fmtMoney(adjustedFee)} clears floor. Deal proceeds to HITL.`, 'evt-pass');
+  log(`UNDERWRITING: Net fee ${fmt(netFee)} clears floor ${fmt(floor)}. Proceeding to HITL.`,'evt-pass');
   await sleep(400);
-  return { mao, netFee: adjustedFee, renegotiate: false };
+  return{mao,netFee,renegotiate:false};
 }
 
-async function stageHitl() {
-  activateNode('node-hitl', 'hold');
-  const auto = $('autoHitl').checked;
-  if (auto) {
-    state.hitlApproved = true;
-    $('hitlStatus').textContent = 'AUTO-APPROVED';
-    $('hitlStatus').style.color = 'var(--pass)';
-    log('HITL GATE: Auto-approved. Will Chase bypassed for testing.', 'evt-pass');
+async function stageHITL(){
+  node('n-hitl','hold');
+  const auto=$('autoHitl').checked;
+  if(auto){
+    S.hitlApproved=true;
+    $('hitlStatus').textContent='AUTO-APPROVED';
+    $('hitlStatus').style.color='var(--pass)';
+    log('HITL GATE: Auto-approved (demo mode only). Will Chase bypassed.','evt-pass');
     await sleep(300);
-    return { approved: true };
+    return{approved:true};
   }
-
-  // Pause for human
-  state.hitlActive = true;
-  $('hitlPanel').style.display = 'block';
-  $('hitlStatus').textContent = 'PENDING';
-  $('hitlStatus').style.color = 'var(--hold)';
-  log('HITL GATE: Paused for Will Chase approval.', 'evt-hold');
-
-  return new Promise(resolve => {
-    window._hitlResolve = resolve;
-  });
+  S.hitlActive=true;
+  $('hitlPanel').style.display='block';
+  $('hitlStatus').textContent='PENDING';
+  $('hitlStatus').style.color='var(--hold)';
+  log('HITL GATE: Paused for Will Chase approval. No draft staged until approved.','evt-hold');
+  return new Promise(r=>{window._hitlResolve=r;});
 }
 
-function hitlApprove() {
-  state.hitlApproved = true;
-  state.hitlActive = false;
-  $('hitlPanel').style.display = 'none';
-  $('hitlStatus').textContent = 'APPROVED';
-  $('hitlStatus').style.color = 'var(--pass)';
-  log('HITL GATE: Will Chase approved. Proceeding to execute.', 'evt-pass');
-  if (window._hitlResolve) window._hitlResolve({ approved: true });
+function hitlApprove(){
+  S.hitlApproved=true;S.hitlActive=false;
+  $('hitlPanel').style.display='none';
+  $('hitlStatus').textContent='APPROVED';
+  $('hitlStatus').style.color='var(--pass)';
+  log('HITL GATE: Will Chase approved. Staging draft action (not sending).','evt-pass');
+  if(window._hitlResolve)window._hitlResolve({approved:true});
 }
 
-function hitlRevise() {
-  state.hitlApproved = false;
-  state.hitlActive = false;
-  $('hitlPanel').style.display = 'none';
-  $('hitlStatus').textContent = 'REVISED';
-  $('hitlStatus').style.color = 'var(--warning)';
-  state.loop += 1;
-  $('loopCount').textContent = state.loop;
-  log('HITL GATE: Will Chase requested revision. Incrementing loop counter and restarting.', 'evt-warn');
-  if (window._hitlResolve) window._hitlResolve({ approved: false, revise: true });
+function hitlRevise(){
+  S.hitlApproved=false;S.hitlActive=false;
+  $('hitlPanel').style.display='none';
+  $('hitlStatus').textContent='REVISED';
+  $('hitlStatus').style.color='var(--warning)';
+  S.loop++;$('loopCount').textContent=S.loop;
+  log('HITL GATE: Will Chase requested revision. Incrementing loop and restarting.','evt-warn');
+  if(window._hitlResolve)window._hitlResolve({approved:false,revise:true});
 }
 
-async function stageExecute() {
-  activateNode('node-exec', 'pass');
-  log('EXECUTE: Immutable MCP write logged. Deal committed to ledger.', 'evt-pass');
-  $('m-state').textContent = 'QUALIFIED';
-  $('m-state').className = 'val pass';
-  setSysState('QUALIFIED');
+async function stageExec(){
+  node('n-exec','pass');
+  log('EXECUTE: Draft action staged. No auto-send. No signature. Immutable write is SIMULATED ONLY.','evt-pass');
+  $('m-state').textContent='QUALIFIED';
+  $('m-state').className='val pass';
+  setStatus('QUALIFIED');
   await sleep(300);
 }
 
-/* ================================================================
-   Main Simulation
-   ================================================================ */
-async function runSimulation() {
-  if ($('runBtn').disabled) return;
-  $('runBtn').disabled = true;
+/* ---------------- Main Run ---------------- */
+async function runSimulation(){
+  if($('runBtn').disabled)return;
+  $('runBtn').disabled=true;
+  setStatus('RUNNING');
+  $('m-state').textContent='—';$('m-state').className='val';
+  $('hitlStatus').textContent='—';$('hitlStatus').style.color='';
+  log('=== SIMULATION START ===','evt-info');
 
-  // Reset visual state
-  setSysState('RUNNING');
-  $('m-state').textContent = '—';
-  $('m-state').className = 'val';
-  $('hitlStatus').textContent = '—';
-  $('hitlStatus').style.color = '';
-
-  log('=== SIMULATION START ===', 'evt-info');
-
-  // Cyber Sidecar — runs before any MCP write
-  const cyber = cyberSidecarScan({});
-  if (cyber.blocked) {
-    activateNode('node-orch', 'blocked');
-    $('m-state').textContent = 'BLOCKED';
-    $('m-state').className = 'val blocked';
-    setSysState('BLOCKED');
-    log('=== SIMULATION HALTED (Cyber Sidecar) ===', 'evt-block');
-    $('runBtn').disabled = false;
+  const cyber=cyberScan();
+  if(cyber.blocked){
+    node('n-orch','blocked');
+    $('m-state').textContent='BLOCKED';
+    $('m-state').className='val blocked';
+    setStatus('BLOCKED');
+    log('=== HALTED (Cyber Sidecar) ===','evt-block');
+    $('runBtn').disabled=false;
     return;
   }
 
-  await stageOrchestrator();
+  await stageOrch();
 
-  // Loop allows A2A renegotiation
-  let running = true;
-  while (running && state.loop < 5) {
-    const source = await stageSourcing();
-    if (source.filtered) {
-      $('m-state').textContent = 'FILTERED';
-      $('m-state').className = 'val hold';
-      setSysState('HOLD');
-      running = false;
-      break;
+  let running=true;
+  while(running&&S.loop<5){
+    const src=await stageSource();
+    if(src.filtered){
+      const isNoGo=src.mandate==='NO-GO';
+      $('m-state').textContent=src.mandate;
+      $('m-state').className='val '+(isNoGo?'fail':'hold');
+      setStatus(isNoGo?'BLOCKED':'HOLD');
+      running=false;break;
     }
-
-    const legal = await stageLegal();
-    state.deal = { penalty: legal.penalty };
-
-    const uw = await stageUnderwriting();
-    if (uw.renegotiate) {
-      // A2A diff-vector: send adjusted terms back to sourcing
-      state.loop += 1;
-      $('loopCount').textContent = state.loop;
-      log(`A2A LOOP ${state.loop}: Diff-vector pushed upstream.`, 'evt-warn');
-      await sleep(600);
-      continue; // restart pipeline
+    const legal=await stageLegal();
+    S.deal={penalty:legal.penalty};
+    const uw=await stageUW();
+    if(uw.renegotiate){
+      S.loop++;$('loopCount').textContent=S.loop;
+      log(`A2A LOOP ${S.loop}: Diff-vector pushed upstream. Re-evaluating sourcing terms.`,'evt-warn');
+      await sleep(600);continue;
     }
-
-    state.deal = { ...state.deal, ...uw };
-    running = false; // exit loop, proceed to HITL
+    S.deal={...S.deal,...uw};
+    running=false;
   }
 
-  if (state.loop >= 5) {
-    log('MAX LOOPS REACHED. Deal abandoned.', 'evt-fail');
-    $('m-state').textContent = 'ABANDONED';
-    $('m-state').className = 'val fail';
-    setSysState('HOLD');
-    $('runBtn').disabled = false;
+  if(S.loop>=5){
+    log('MAX LOOPS (5) REACHED. Deal abandoned.','evt-fail');
+    $('m-state').textContent='ABANDONED';
+    $('m-state').className='val fail';
+    setStatus('HOLD');
+    $('runBtn').disabled=false;
     return;
   }
 
-  if ($('m-state').textContent === 'FILTERED') {
-    $('runBtn').disabled = false;
+  const st=$('m-state').textContent;
+  if(st==='NO-GO'||st==='DILIGENCE HOLD'){
+    $('runBtn').disabled=false;
     return;
   }
 
-  const hitl = await stageHitl();
-  if (hitl.revise) {
-    // Will requested revision — restart full simulation
-    $('runBtn').disabled = false;
+  const hitl=await stageHITL();
+  if(hitl.revise){
+    $('runBtn').disabled=false;
     runSimulation();
     return;
   }
+  if(hitl.approved)await stageExec();
 
-  if (hitl.approved) {
-    await stageExecute();
-  }
-
-  log('=== SIMULATION COMPLETE ===', 'evt-pass');
-  $('runBtn').disabled = false;
+  log('=== SIMULATION COMPLETE ===','evt-pass');
+  $('runBtn').disabled=false;
 }
 
-function resetSim() {
-  state = {
-    status: 'IDLE',
-    loop: 0,
-    hitlApproved: false,
-    hitlActive: false,
-    events: [],
-    deal: null,
-  };
-  $('loopCount').textContent = '0';
-  $('hitlStatus').textContent = '—';
-  $('hitlStatus').style.color = '';
-  $('hitlPanel').style.display = 'none';
-  $('m-mao').textContent = '$0';
-  $('m-fee').textContent = '$0';
-  $('m-penalty').textContent = '$0';
-  $('m-state').textContent = '—';
-  $('m-state').className = 'val';
-  setSysState('IDLE');
-  document.querySelectorAll('.pipe-node').forEach(n=>{
-    n.classList.remove('active','pass','hold','fail','blocked');
-  });
+function resetSim(){
+  S={status:'IDLE',loop:0,hitlApproved:false,hitlActive:false,events:[],deal:null};
+  $('loopCount').textContent='0';
+  $('hitlStatus').textContent='—';$('hitlStatus').style.color='';
+  $('hitlPanel').style.display='none';
+  $('m-mao').textContent='$0';$('m-fee').textContent='$0';$('m-penalty').textContent='$0';
+  $('m-state').textContent='—';$('m-state').className='val';
+  $('cyberStatus').textContent='ARMED';$('cyberStatus').style.color='var(--pass)';
+  setStatus('IDLE');
+  document.querySelectorAll('.pipe-node').forEach(n=>n.classList.remove('active','pass','hold','fail','blocked'));
   clearLog();
-  log('System reset.', 'evt-info');
+  log('System reset. Simulator ready.','evt-info');
 }
 
-function exportLog() {
-  const blob = new Blob([JSON.stringify(state.events, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `lux-os-events-${Date.now()}.json`;
-  a.click();
+function exportLog(){
+  const blob=new Blob([JSON.stringify(S.events,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`lux-os-sim-${Date.now()}.json`;a.click();
   URL.revokeObjectURL(url);
 }
 
-// Merged: AI Agent Trends 2026 selector
-const TRENDS = [
-  ["Agents for Every Employee","Supervisors delegate goals, set guardrails, verify outputs.","ITC: William Chase reviews briefs at the HITL gate."],
-  ["Agents for Every Workflow","Sequential A2A handoffs with scoped MCP access.","ITC: Sourcing → Legal → Underwriting, renegotiate below $10k."],
-  ["Agents for Your Customers","Outreach after grounding checks and sign-offs.","ITC: Drafts staged only after HITL approval."],
-  ["Agents for Security","Cyber Sidecar auditing, sync checks on writes.","ITC: Injection flags before any staged write."],
-  ["Agents for Scale","Ledgers, diff state, measurable SLOs.","ITC: Loops and audit snapshots tracked."]
-];
-let activeTrend = 0;
-function renderTrends() {
-  const c = document.getElementById('trendTabs');
-  c.innerHTML = TRENDS.map((t,i)=>`<button class="btn ${i===activeTrend?'':'btn-outline'}" onclick="activeTrend=${i};renderTrends()">0${i+1} ${t[0]}</button>`).join('');
-  const t = TRENDS[activeTrend];
-  document.getElementById('trendDetail').textContent = `Trend ${activeTrend+1} of 5: ${t[0]} — ${t[1]} ${t[2]}`;
+/* ---------------- Atlas Integration ---------------- */
+function simulateAtlasQuery(){
+  const el=$('atlasStatus');
+  el.textContent='QUERYING...';el.style.color='var(--hold)';
+  log('ATLAS: Querying phila.gov for property record...','evt-info');
+  setTimeout(()=>{
+    const arv=+$('arv').value||0;
+    const hasEnc=$('encumbrance').checked;
+    const results=[
+      `Property value (OPA): ${fmt(arv*0.92)} — Tier B comp evidence`,
+      `Zoning: RSA5 (Residential Single-Family Attached)`,
+      `Easements: ${hasEnc?'UTILITY EASEMENT FOUND':'None recorded'}`,
+      `Permits (24 mo): 3 completed, 1 open`,
+      `Document archive: Warranty deed chain verified`,
+      `Rights of Way: ${hasEnc?'Active ROW overlap':'Clear'}`,
+      `Trans Parcels: No pending transfer flags`
+    ];
+    results.forEach(r=>log('ATLAS: '+r,hasEnc&&r.includes('EASEMENT')?'evt-hold':'evt-pass'));
+    el.textContent='COMPLETE';el.style.color='var(--pass)';
+    log('ATLAS: Query complete. Data feeds G2 Site (zoning/easements) and Preflight (ownership chain).','evt-info');
+  },900);
 }
-renderTrends();
 
-// Seed log
-log('Lux Blueprint Sovereign OS Simulator ready. SIMULATED — nothing sends.', 'evt-info');
-log('Cyber Sidecar: armed. HITL Gate: armed. A2A Loop: armed.', 'evt-info');
+// Seed
+log('Lux Blueprint Sovereign OS Simulator ready.','evt-info');
+log('LangGraph + Gemini/GLM verified core. Sakana Fugu / AINIRO / Magic are candidate lanes only.','evt-info');
+log('Cyber Sidecar: armed. HITL Gate: armed. A2A Renegotiation Loop: armed.','evt-info');
 </script>
 </body>
 </html>

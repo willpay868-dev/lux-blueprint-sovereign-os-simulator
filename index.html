@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lux Blueprint — Sovereign OS Simulator</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #111827;
+    --panel-border: #1f2937;
+    --text: #e5e7eb;
+    --text-dim: #9ca3af;
+    --accent: #06b6d4;
+    --accent-glow: rgba(6,182,212,0.25);
+    --pass: #10b981;
+    --hold: #f59e0b;
+    --fail: #ef4444;
+    --blocked: #dc2626;
+    --warning: #f97316;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+  header {
+    border-bottom: 1px solid var(--panel-border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(6,182,212,0.08), transparent);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  header .badge {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .panel h2 .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+  .form-group {
+    margin-bottom: 0.75rem;
+  }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+  }
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    background: #0b1220;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 0.45rem 0.6rem;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+  }
+  .checkbox input { cursor: pointer; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 0.55rem 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .btn-danger {
+    background: var(--fail);
+    color: #fff;
+  }
+  .btn-success {
+    background: var(--pass);
+    color: #fff;
+  }
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Pipeline */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .pipe-node {
+    background: #0b1220;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    position: relative;
+    transition: all 0.3s;
+  }
+  .pipe-node.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .pipe-node.pass { border-color: var(--pass); color: var(--pass); }
+  .pipe-node.hold { border-color: var(--hold); color: var(--hold); }
+  .pipe-node.fail { border-color: var(--fail); color: var(--fail); }
+  .pipe-node.blocked { border-color: var(--blocked); color: var(--blocked); animation: pulse 1s infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
+  }
+  .pipe-arrow {
+    color: var(--panel-border);
+    font-size: 0.9rem;
+  }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .metric {
+    background: #0b1220;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 0.7rem;
+    text-align: center;
+  }
+  .metric .val {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .metric .lbl {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 0.2rem;
+  }
+  .metric .val.pass { color: var(--pass); }
+  .metric .val.hold { color: var(--hold); }
+  .metric .val.fail { color: var(--fail); }
+  .metric .val.blocked { color: var(--blocked); }
+
+  /* Log */
+  .log {
+    background: #0b1220;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    max-height: 280px;
+    overflow-y: auto;
+    color: var(--text-dim);
+  }
+  .log .ts { color: #4b5563; margin-right: 0.4rem; }
+  .log .evt-pass { color: var(--pass); }
+  .log .evt-hold { color: var(--hold); }
+  .log .evt-fail { color: var(--fail); }
+  .log .evt-block { color: var(--blocked); font-weight: 700; }
+  .log .evt-warn { color: var(--warning); }
+  .log .evt-info { color: var(--accent); }
+
+  /* HITL */
+  .hitl-panel {
+    border: 1px dashed var(--hold);
+    background: rgba(245,158,11,0.05);
+  }
+  .hitl-locked {
+    text-align: center;
+    padding: 1rem;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  .hitl-active {
+    padding: 0.5rem;
+  }
+
+  /* State badge */
+  .state-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .state-idle { background: #374151; color: #d1d5db; }
+  .state-running { background: rgba(6,182,212,0.15); color: var(--accent); }
+  .state-hold { background: rgba(245,158,11,0.15); color: var(--hold); }
+  .state-blocked { background: rgba(220,38,38,0.15); color: var(--blocked); }
+  .state-pass { background: rgba(16,185,129,0.15); color: var(--pass); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--panel-border);
+    margin: 0.75rem 0;
+  }
+  .small { font-size: 0.75rem; color: var(--text-dim); }
+  .mono { font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lux Blueprint <span style="color:var(--accent)">Sovereign OS</span> Simulator</h1>
+  <span class="badge">Digital Assembly Line</span>
+  <p class="small" style="width:100%"><strong>SIMULATED</strong> — no real API calls, no real sends, no real signatures. LangGraph + Gemini/GLM is the verified core; Sakana Fugu/AINIRO-Magic are candidate/backend lanes. Execute stages a draft only. Audit log is in-session demo storage, not immutable.</p>
+</header>
+
+<!-- Merged Dec 11, 2026: AI Agent Trends 2026 selector from the widget build -->
+<div class="container"><div class="panel">
+  <h2><span class="dot" style="background:#38bdf8"></span> Google Cloud AI Agent Trends 2026</h2>
+  <div id="trendTabs" style="display:flex;flex-wrap:wrap;gap:0.5rem"></div>
+  <p class="small" id="trendDetail" style="margin-top:0.5rem"></p>
+  <p class="small">Mandate router (deterministic): land/luxury → luxury_land · 2+ units/rent → multifamily_cashflow · SFR/ARV+repairs → wholesale (corporate owner = NO-GO hard stop) · ambiguous → DILIGENCE HOLD for Will to classify.</p>
+</div></div>
+
+<div class="container">
+  <div class="grid">
+    <!-- LEFT: Controls -->
+    <div class="left">
+      <div class="panel">
+        <h2><span class="dot"></span> Deal Inputs</h2>
+        <div class="form-group">
+          <label>After Repair Value (ARV)</label>
+          <input type="number" id="arv" value="400000">
+        </div>
+        <div class="form-group">
+          <label>Repair Estimate</label>
+          <input type="number" id="repairs" value="45000">
+        </div>
+        <div class="form-group">
+          <label>Holding Costs</label>
+          <input type="number" id="holding" value="8000">
+        </div>
+        <div class="form-group">
+          <label>Wholesale Fee Target</label>
+          <input type="number" id="fee" value="15000">
+        </div>
+        <div class="form-group">
+          <label>MAO Floor</label>
+          <input type="number" id="floor" value="10000">
+        </div>
+        <hr class="divider">
+        <label style="margin-bottom:0.5rem;display:block;">Flags</label>
+        <label class="checkbox">
+          <input type="checkbox" id="encumbrance">
+          <span>Legal Encumbrance (–$14k)</span>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="corpSeller">
+          <span>Corporate Seller (Filter Out)</span>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="payload">
+          <span>Inject Payload Attack</span>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="syncGuard" checked>
+          <span>Sync Write Guardrail</span>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="autoHitl">
+          <span>Auto-Approve HITL (demo only — production gate never auto-approves)</span>
+        </label>
+        <div class="btn-row">
+          <button class="btn" id="runBtn" onclick="runSimulation()">Run Simulation</button>
+          <button class="btn btn-outline" onclick="resetSim()">Reset</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:1rem;">
+        <h2><span class="dot" style="background:var(--hold)"></span> System State</h2>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+          <span class="small">Status</span>
+          <span class="state-badge state-idle" id="sysState">IDLE</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+          <span class="small">Loop Iteration</span>
+          <span class="mono" id="loopCount">0</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="small">HITL Status</span>
+          <span class="mono" id="hitlStatus">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Pipeline + Output -->
+    <div class="right">
+      <!-- Pipeline Visualization -->
+      <div class="panel">
+        <h2><span class="dot" style="background:#8b5cf6"></span> Assembly Line</h2>
+        <div class="pipeline" id="pipeline">
+          <div class="pipe-node" id="node-orch">Orchestrator</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node" id="node-source">Sourcing</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node" id="node-legal">Legal</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node" id="node-uw">Underwriting</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node" id="node-hitl">HITL Gate</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node" id="node-exec">Execute</div>
+        </div>
+
+        <div class="metrics" id="metrics">
+          <div class="metric">
+            <div class="val" id="m-mao">$0</div>
+            <div class="lbl">MAO</div>
+          </div>
+          <div class="metric">
+            <div class="val" id="m-fee">$0</div>
+            <div class="lbl">Net Fee</div>
+          </div>
+          <div class="metric">
+            <div class="val" id="m-penalty">$0</div>
+            <div class="lbl">Penalty</div>
+          </div>
+          <div class="metric">
+            <div class="val" id="m-state">—</div>
+            <div class="lbl">Deal State</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HITL Panel -->
+      <div class="panel hitl-panel" id="hitlPanel" style="margin-top:1rem;display:none;">
+        <h2><span class="dot" style="background:var(--hold)"></span> Human-in-the-Loop Gate</h2>
+        <div class="hitl-active">
+          <p class="small" id="hitlMessage">Deal requires approval.</p>
+          <div class="btn-row">
+            <button class="btn btn-success" onclick="hitlApprove()">Approve</button>
+            <button class="btn btn-danger" onclick="hitlRevise()">Revise & Re-loop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event Log -->
+      <div class="panel" style="margin-top:1rem;">
+        <h2><span class="dot" style="background:var(--pass)"></span> Event Log</h2>
+        <div class="log" id="log"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="clearLog()">Clear Log</button>
+          <button class="btn btn-outline" onclick="exportLog()">Export JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   Lux Blueprint — Sovereign OS Simulator
+   Deterministic state machine with A2A renegotiation, Cyber Sidecar,
+   and Human-in-the-Loop gate.
+   ================================================================ */
+
+const $ = id => document.getElementById(id);
+const fmtMoney = n => '$' + Math.round(n).toLocaleString();
+const now = () => new Date().toLocaleTimeString('en-US', {hour12:false});
+
+let state = {
+  status: 'IDLE',
+  loop: 0,
+  hitlApproved: false,
+  hitlActive: false,
+  events: [],
+  deal: null,
+};
+
+function log(msg, cls='evt-info') {
+  const line = document.createElement('div');
+  line.innerHTML = `<span class="ts">[${now()}]</span> <span class="${cls}">${msg}</span>`;
+  $('log').appendChild(line);
+  $('log').scrollTop = $('log').scrollHeight;
+  state.events.push({t: Date.now(), msg, cls});
+}
+
+function clearLog() { $('log').innerHTML = ''; state.events = []; }
+
+function setSysState(s) {
+  state.status = s;
+  const el = $('sysState');
+  el.textContent = s;
+  el.className = 'state-badge ' + (
+    s==='IDLE'?'state-idle':
+    s==='RUNNING'?'state-running':
+    s==='HOLD'?'state-hold':
+    s==='BLOCKED'?'state-blocked':
+    'state-pass'
+  );
+}
+
+function activateNode(id, cls='active') {
+  document.querySelectorAll('.pipe-node').forEach(n=>{
+    n.classList.remove('active','pass','hold','fail','blocked');
+  });
+  const n = $(id);
+  if(n) n.classList.add(cls || 'active');
+}
+
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+/* ================================================================
+   Cyber Sidecar — Prompt Injection Detector
+   ================================================================ */
+function cyberSidecarScan(inputs) {
+  const payloadDetected = $('payload').checked;
+  const syncGuard = $('syncGuard').checked;
+
+  if (payloadDetected && syncGuard) {
+    log('CYBER SIDECAR: Payload injection detected. SYNC GUARDRAIL ACTIVE → BLOCKING WRITE.', 'evt-block');
+    return { blocked: true, mode: 'sync' };
+  }
+  if (payloadDetected && !syncGuard) {
+    log('CYBER SIDECAR: Payload injection detected. Sync guardrail OFF → async warning logged, deal proceeds.', 'evt-warn');
+    return { blocked: false, mode: 'async', warning: 'Prompt injection logged for audit' };
+  }
+  return { blocked: false };
+}
+
+/* ================================================================
+   Pipeline Stages
+   ================================================================ */
+async function stageOrchestrator() {
+  activateNode('node-orch', 'active');
+  log('ORCHESTRATOR: Diff-state router initialized.', 'evt-info');
+  await sleep(300);
+}
+
+async function stageSourcing() {
+  activateNode('node-source', 'active');
+  const corpSeller = $('corpSeller').checked;
+  if (corpSeller) {
+    log('SOURCING: Corporate seller detected. Filtered per wholesale mandate.', 'evt-hold');
+    return { filtered: true, reason: 'Corporate seller — filtered' };
+  }
+  log('SOURCING: Cloudflare D1 / BigQuery read confirmed. Seller is individual.', 'evt-pass');
+  await sleep(400);
+  return { filtered: false };
+}
+
+async function stageLegal() {
+  activateNode('node-legal', 'active');
+  const encumbrance = $('encumbrance').checked;
+  let penalty = 0;
+  if (encumbrance) {
+    penalty = 14000;
+    log('LEGAL: Encumbrance found. Applying $14,000 title penalty.', 'evt-hold');
+  } else {
+    log('LEGAL: Quick Abstract prelim clear. No liens or easement conflicts.', 'evt-pass');
+  }
+  await sleep(400);
+  return { penalty };
+}
+
+async function stageUnderwriting() {
+  activateNode('node-uw', 'active');
+  const arv = +$('arv').value || 0;
+  const repairs = +$('repairs').value || 0;
+  const holding = +$('holding').value || 0;
+  const feeTarget = +$('fee').value || 0;
+  const floor = +$('floor').value || 0;
+  const penalty = state.deal.penalty || 0;
+
+  const mao = Math.round(arv * 0.70 - repairs - holding - penalty);
+  const netFee = Math.round(mao - repairs - holding - penalty); // simplified fee calc
+  const adjustedFee = Math.max(0, feeTarget - penalty);
+
+  log(`UNDERWRITING: MAO = 0.70 × ${fmtMoney(arv)} − ${fmtMoney(repairs)} − ${fmtMoney(holding)} − ${fmtMoney(penalty)} = ${fmtMoney(mao)}`, 'evt-info');
+
+  $('m-mao').textContent = fmtMoney(mao);
+  $('m-fee').textContent = fmtMoney(adjustedFee);
+  $('m-penalty').textContent = fmtMoney(penalty);
+
+  // A2A Renegotiation Loop trigger
+  if (adjustedFee < floor) {
+    log(`UNDERWRITING: Net fee ${fmtMoney(adjustedFee)} below floor ${fmtMoney(floor)}. Triggering A2A renegotiation diff-vector → Sourcing.`, 'evt-hold');
+    return { mao, netFee: adjustedFee, renegotiate: true, reason: `Fee ${fmtMoney(adjustedFee)} < floor ${fmtMoney(floor)}` };
+  }
+
+  log(`UNDERWRITING: Net fee ${fmtMoney(adjustedFee)} clears floor. Deal proceeds to HITL.`, 'evt-pass');
+  await sleep(400);
+  return { mao, netFee: adjustedFee, renegotiate: false };
+}
+
+async function stageHitl() {
+  activateNode('node-hitl', 'hold');
+  const auto = $('autoHitl').checked;
+  if (auto) {
+    state.hitlApproved = true;
+    $('hitlStatus').textContent = 'AUTO-APPROVED';
+    $('hitlStatus').style.color = 'var(--pass)';
+    log('HITL GATE: Auto-approved. Will Chase bypassed for testing.', 'evt-pass');
+    await sleep(300);
+    return { approved: true };
+  }
+
+  // Pause for human
+  state.hitlActive = true;
+  $('hitlPanel').style.display = 'block';
+  $('hitlStatus').textContent = 'PENDING';
+  $('hitlStatus').style.color = 'var(--hold)';
+  log('HITL GATE: Paused for Will Chase approval.', 'evt-hold');
+
+  return new Promise(resolve => {
+    window._hitlResolve = resolve;
+  });
+}
+
+function hitlApprove() {
+  state.hitlApproved = true;
+  state.hitlActive = false;
+  $('hitlPanel').style.display = 'none';
+  $('hitlStatus').textContent = 'APPROVED';
+  $('hitlStatus').style.color = 'var(--pass)';
+  log('HITL GATE: Will Chase approved. Proceeding to execute.', 'evt-pass');
+  if (window._hitlResolve) window._hitlResolve({ approved: true });
+}
+
+function hitlRevise() {
+  state.hitlApproved = false;
+  state.hitlActive = false;
+  $('hitlPanel').style.display = 'none';
+  $('hitlStatus').textContent = 'REVISED';
+  $('hitlStatus').style.color = 'var(--warning)';
+  state.loop += 1;
+  $('loopCount').textContent = state.loop;
+  log('HITL GATE: Will Chase requested revision. Incrementing loop counter and restarting.', 'evt-warn');
+  if (window._hitlResolve) window._hitlResolve({ approved: false, revise: true });
+}
+
+async function stageExecute() {
+  activateNode('node-exec', 'pass');
+  log('EXECUTE: Immutable MCP write logged. Deal committed to ledger.', 'evt-pass');
+  $('m-state').textContent = 'QUALIFIED';
+  $('m-state').className = 'val pass';
+  setSysState('QUALIFIED');
+  await sleep(300);
+}
+
+/* ================================================================
+   Main Simulation
+   ================================================================ */
+async function runSimulation() {
+  if ($('runBtn').disabled) return;
+  $('runBtn').disabled = true;
+
+  // Reset visual state
+  setSysState('RUNNING');
+  $('m-state').textContent = '—';
+  $('m-state').className = 'val';
+  $('hitlStatus').textContent = '—';
+  $('hitlStatus').style.color = '';
+
+  log('=== SIMULATION START ===', 'evt-info');
+
+  // Cyber Sidecar — runs before any MCP write
+  const cyber = cyberSidecarScan({});
+  if (cyber.blocked) {
+    activateNode('node-orch', 'blocked');
+    $('m-state').textContent = 'BLOCKED';
+    $('m-state').className = 'val blocked';
+    setSysState('BLOCKED');
+    log('=== SIMULATION HALTED (Cyber Sidecar) ===', 'evt-block');
+    $('runBtn').disabled = false;
+    return;
+  }
+
+  await stageOrchestrator();
+
+  // Loop allows A2A renegotiation
+  let running = true;
+  while (running && state.loop < 5) {
+    const source = await stageSourcing();
+    if (source.filtered) {
+      $('m-state').textContent = 'FILTERED';
+      $('m-state').className = 'val hold';
+      setSysState('HOLD');
+      running = false;
+      break;
+    }
+
+    const legal = await stageLegal();
+    state.deal = { penalty: legal.penalty };
+
+    const uw = await stageUnderwriting();
+    if (uw.renegotiate) {
+      // A2A diff-vector: send adjusted terms back to sourcing
+      state.loop += 1;
+      $('loopCount').textContent = state.loop;
+      log(`A2A LOOP ${state.loop}: Diff-vector pushed upstream.`, 'evt-warn');
+      await sleep(600);
+      continue; // restart pipeline
+    }
+
+    state.deal = { ...state.deal, ...uw };
+    running = false; // exit loop, proceed to HITL
+  }
+
+  if (state.loop >= 5) {
+    log('MAX LOOPS REACHED. Deal abandoned.', 'evt-fail');
+    $('m-state').textContent = 'ABANDONED';
+    $('m-state').className = 'val fail';
+    setSysState('HOLD');
+    $('runBtn').disabled = false;
+    return;
+  }
+
+  if ($('m-state').textContent === 'FILTERED') {
+    $('runBtn').disabled = false;
+    return;
+  }
+
+  const hitl = await stageHitl();
+  if (hitl.revise) {
+    // Will requested revision — restart full simulation
+    $('runBtn').disabled = false;
+    runSimulation();
+    return;
+  }
+
+  if (hitl.approved) {
+    await stageExecute();
+  }
+
+  log('=== SIMULATION COMPLETE ===', 'evt-pass');
+  $('runBtn').disabled = false;
+}
+
+function resetSim() {
+  state = {
+    status: 'IDLE',
+    loop: 0,
+    hitlApproved: false,
+    hitlActive: false,
+    events: [],
+    deal: null,
+  };
+  $('loopCount').textContent = '0';
+  $('hitlStatus').textContent = '—';
+  $('hitlStatus').style.color = '';
+  $('hitlPanel').style.display = 'none';
+  $('m-mao').textContent = '$0';
+  $('m-fee').textContent = '$0';
+  $('m-penalty').textContent = '$0';
+  $('m-state').textContent = '—';
+  $('m-state').className = 'val';
+  setSysState('IDLE');
+  document.querySelectorAll('.pipe-node').forEach(n=>{
+    n.classList.remove('active','pass','hold','fail','blocked');
+  });
+  clearLog();
+  log('System reset.', 'evt-info');
+}
+
+function exportLog() {
+  const blob = new Blob([JSON.stringify(state.events, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `lux-os-events-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Merged: AI Agent Trends 2026 selector
+const TRENDS = [
+  ["Agents for Every Employee","Supervisors delegate goals, set guardrails, verify outputs.","ITC: William Chase reviews briefs at the HITL gate."],
+  ["Agents for Every Workflow","Sequential A2A handoffs with scoped MCP access.","ITC: Sourcing → Legal → Underwriting, renegotiate below $10k."],
+  ["Agents for Your Customers","Outreach after grounding checks and sign-offs.","ITC: Drafts staged only after HITL approval."],
+  ["Agents for Security","Cyber Sidecar auditing, sync checks on writes.","ITC: Injection flags before any staged write."],
+  ["Agents for Scale","Ledgers, diff state, measurable SLOs.","ITC: Loops and audit snapshots tracked."]
+];
+let activeTrend = 0;
+function renderTrends() {
+  const c = document.getElementById('trendTabs');
+  c.innerHTML = TRENDS.map((t,i)=>`<button class="btn ${i===activeTrend?'':'btn-outline'}" onclick="activeTrend=${i};renderTrends()">0${i+1} ${t[0]}</button>`).join('');
+  const t = TRENDS[activeTrend];
+  document.getElementById('trendDetail').textContent = `Trend ${activeTrend+1} of 5: ${t[0]} — ${t[1]} ${t[2]}`;
+}
+renderTrends();
+
+// Seed log
+log('Lux Blueprint Sovereign OS Simulator ready. SIMULATED — nothing sends.', 'evt-info');
+log('Cyber Sidecar: armed. HITL Gate: armed. A2A Loop: armed.', 'evt-info');
+</script>
+</body>
+</html>
